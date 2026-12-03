@@ -15,13 +15,13 @@ The finish line is normally:
 - the default branch is clean and has the same commit locally and remotely
 - no useful committed, uncommitted, review-only, or session-only work is lost
 
-This is an execution skill, not a report generator. Keep the ledger in the platform's native checklist or plan surface and return only a concise text summary. Do not create helper scripts or report files unless the user explicitly asks for an artifact.
+This is an execution skill, not a report generator. Keep the ledger in the platform's native checklist or plan surface and return only a concise text summary. Do not create helper scripts or report files (such as `.auto-claude/reconciliation-report.md` or `RECONCILIATION.md`) unless the user explicitly asks for an artifact.
 
 ## Non-Negotiable Rules
 
 - Reconcile before editing application code. The inventory and per-item decisions must exist first.
 - Use the current thread, current default-branch files, and raw Git/GitHub evidence as truth. Prior summaries and “done” claims are leads only.
-- Never integrate a candidate branch or PR with `git merge`, `git cherry-pick`, `git am`, or by applying its whole patch.
+- Never integrate a candidate branch or PR with `git merge`, `git cherry-pick`, `git am`, or by applying its whole patch. This includes a clean fast-forward candidate: review and reimplement it manually.
 - A fast-forward-only pull of the default branch from its own upstream is synchronization, not candidate integration, and is allowed before edits.
 - Read each candidate's commits and full relevant diff, then manually implement only the useful intent against the current architecture.
 - A conflict-free patch is not proof that old code is still correct.
@@ -33,13 +33,10 @@ This is an execution skill, not a report generator. Keep the ledger in the platf
 - Never delete first and investigate later. Preserve recoverability, classify the item, implement or reject it with evidence, verify, then clean it.
 - Do not run `git gc --prune=now` during reconciliation. It destroys the easiest recovery window and adds no functional value.
 - Never force-push the default branch.
-- If the user asked to reconcile everything, proceed without a plan-approval stop. Ask only when an external fact is undiscoverable and a wrong assumption would be materially destructive.
+- If the user asked to reconcile everything, proceed without a plan-approval stop, including after the inventory. Ask only when an external fact is undiscoverable and a wrong assumption would be materially destructive.
 - Do not stop at inventory, a ledger, a progress note, or a written report while preservation or cleanup remains safely executable.
 - Empty command output is a fact, not automatic success. Read and quote the exact evidence that drives each decision.
-- Treat `refs/codex/turn-diffs/checkpoints/...` as Codex recovery/support refs,
-  not candidate branches. Inventory them when they appear in `--all` or a
-  bundle, but do not delete them as branch residue unless ownership and safe
-  removal are explicitly proven.
+- Treat `refs/codex/turn-diffs/checkpoints/...` as Codex recovery/support refs, not candidate branches. Inventory them when they appear in `--all` or a bundle, but do not delete them as branch residue unless ownership and safe removal are explicitly proven.
 
 ## Speed Contract
 
@@ -132,7 +129,7 @@ Create checklist sections for:
 10. PR/ref/worktree/stash cleanup
 11. push and local/remote equality
 
-Add one item for every discovered artifact. Do not write `.auto-claude/reconciliation-report.md`, `RECONCILIATION.md`, or a similar report by default.
+Add one item for every discovered artifact.
 
 ### 3. Run One Complete Read-Only Inventory
 
@@ -177,11 +174,7 @@ git bundle verify "$RECON_BACKUP_DIR/all-refs.bundle"
 printf 'RECON_BACKUP_DIR=%s\n' "$RECON_BACKUP_DIR"
 ```
 
-This is a temporary safety barrier, not a report or substitute for integration.
-Because `git bundle --all` may include support refs such as
-`refs/codex/turn-diffs/checkpoints/...`, bundle contents are not themselves the
-candidate-branch inventory; classify branches from `refs/heads` and
-`refs/remotes` and keep support refs separate.
+This is a temporary safety barrier, not a report or substitute for integration. Because `git bundle --all` may include support refs such as `refs/codex/turn-diffs/checkpoints/...`, bundle contents are not themselves the candidate-branch inventory; classify branches from `refs/heads` and `refs/remotes` and keep support refs separate.
 
 For every dirty worktree:
 
@@ -193,14 +186,7 @@ For every dirty worktree:
 
 Do not remove a dirty worktree merely because its branch commits are backed up; uncommitted files require separate preservation.
 
-If unrelated dirty files appear after an earlier clean proof, stop treating the
-worktree as exclusively owned. Preserve those files, exclude them from the
-current commit, and limit any equality claim to the committed artifact/repo.
-For a locally installed skill, first resolve its authoritative source through
-an explicit repo path, `/Users/samihalawa/git/PROJECTS_MCP_TOOLS/<skill-name>`,
-installation metadata, and the recorded GitHub remote. Only report that no Git
-owner exists after those checks fail; an installed directory outside Git is not
-proof that the skill itself lacks a source repository.
+If unrelated dirty files appear after an earlier clean proof, stop treating the worktree as exclusively owned. Preserve those files, exclude them from the current commit, and limit any equality claim to the committed artifact/repo.
 
 Once dirty state is accounted for, choose the clean worktree that will own the default-branch implementation. Check out the detected default branch there and synchronize only that branch:
 
@@ -321,8 +307,6 @@ For every `MANUAL_PORT` item:
 7. commit a fresh coherent change on the default branch
 8. mark every source item that the fresh implementation supersedes
 
-Even a clean fast-forward candidate must be manually reviewed and reimplemented; do not merge it.
-
 After each port, sweep nearest sibling branches, PRs, worktrees, and stashes for the same behavior before moving on.
 
 ### 9. Verify At The Promised Layer
@@ -335,11 +319,9 @@ Use proof appropriate to the change:
 - deploy: live revision and exact URL behavior, not only push or CI
 - documentation/skill: source content, metadata parsing, remote readback, and installed-copy equality
 
-For globally installed skills, resolve `realpath` for every advertised agent
-root before counting copies. Symlinked Codex/Claude roots that point to the same
-`~/.agents/skills` directory are one physical installation, not three
-independent proofs. Require authoritative source → GitHub default branch →
-physical installed copy equality.
+For a locally installed skill, first resolve its authoritative source through an explicit repo path, `/Users/samihalawa/git/PROJECTS_MCP_TOOLS/<skill-name>`, installation metadata, and the recorded GitHub remote. Report that no Git owner exists only after those checks fail; an installed directory outside Git is not proof that the skill itself lacks a source repository.
+
+For globally installed skills, resolve `realpath` for every advertised agent root before counting copies. Symlinked Codex/Claude roots that point to the same `~/.agents/skills` directory are one physical installation, not three independent proofs. Require authoritative source → GitHub default branch → physical installed copy equality.
 
 For every source item, prove one of:
 
@@ -461,4 +443,4 @@ Return concise text only:
 - Sync: SYNCED / BLOCKED
 ```
 
-Do not create a second report, restate the whole ledger, or ask for approval after completing the inventory. The work is complete only when the useful changes are manually preserved, cleanup is executed, and final local/remote equality is freshly proven.
+Do not create a second report or restate the whole ledger. The work is complete only when the useful changes are manually preserved, cleanup is executed, and final local/remote equality is freshly proven.
